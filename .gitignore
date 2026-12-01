@@ -1,0 +1,9 @@
+*.o
+*.iso
+*.vdi
+*.vbox
+*.core
+core
+*~
+.DS_Store
+

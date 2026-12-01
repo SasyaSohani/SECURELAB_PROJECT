@@ -1,1 +1,116 @@
+1. Objective
+The objective of this mission was to investigate Linux system logs and reconstruct a timeline of events that occurred while the user was away.
 
+The experiment involved examining system logs using journalctl, checking the SSH service status, and reviewing login history using last.
+
+This mission demonstrates how operating systems maintain audit trails that help administrators monitor activities, identify failures, and investigate potentially suspicious events.
+
+Concepts: journald, authentication events, timestamps, audit trails, system monitoring.
+2. Commands and observations
+A. Inspecting recent system logs
+Command:
+journalctl -n 30 --no-pager
+
+
+Observation:
+- Displayed the 30 most recent system log entries.
+- Entries included hostname service activity, system activity collection, and firmware notification service activity.
+- AppArmor recorded access-denied events involving the Snap firmware updater.
+Reasoning:
+
+journalctl retrieves logs maintained by systemd's journal service. These entries provide information about system activities, service execution, and security-related events.
+B. Investigating events from the last 15 minutes
+Command:
+journalctl --since "15 minutes ago" --no-pager
+
+
+Observation:
+
+The logs revealed the following sequence of events:
+Timestamp	Observed event
+11:56:17	Automatic package upgrade was skipped because the AC power condition was not met.
+11:59:56	Hostname service was activated through D-Bus.
+12:00:06	System activity accounting tool (sysstat) completed successfully.
+12:00:12	Snap firmware notification service started.
+12:00:13	AppArmor denied certain file-access requests made by the firmware updater.
+12:00:14	Firmware notification service exited with a failure status and scheduled restarts.
+12:00:15	Repeated restart attempts caused systemd to stop trying to restart the service.
+12:04:04	VirtualBox mouse integration reported delayed event processing because the system was too slow.
+12:10:00	System activity collection completed, and Snap reported that no updates were available.
+
+Reasoning:
+
+The logs demonstrate how Linux records normal system operations alongside errors and security enforcement events.
+
+The AppArmor denials indicate that the security framework prevented the firmware updater from accessing certain restricted locations. The repeated failures occurred because the service could not complete its required operations.
+C. Checking the SSH service
+Command:
+sudo systemctl status ssh --no-pager
+
+
+Observation:
+
+The terminal displayed:
+ssh.service - OpenBSD Secure Shell server
+
+Loaded: loaded
+        disabled; preset: enabled
+
+Active: inactive (dead)
+
+TriggeredBy: ssh.socket
+
+
+Reasoning:
+
+The SSH service was installed but disabled and inactive at the time of inspection.
+
+This indicates that the SSH server was not currently running as a service. Therefore, the screenshots do not establish any successful SSH login activity.
+D. Checking SSH-related logs
+Command:
+journalctl -u ssh --no-pager 2>/dev/null | tail -30
+
+
+Observation:
+-- No entries --
+
+
+Reasoning:
+
+No SSH service journal entries were returned. Since the SSH service was inactive, there was no recorded SSH service activity in the inspected output.
+
+This demonstrates how service-specific logs can help investigators determine whether a particular service generated recorded events.
+E. Reviewing login history
+Command:
+last | head -10
+
+
+Observation:
+
+The output showed:
+- User sasya logged in through tty3 at 11:10 and was still logged in.
+- Another sasya session through tty2 ended at 11:10.
+- gdm-gree sessions were recorded on tty1.
+- The system boot was recorded at 11:03.
+- Earlier entries included sessions marked as crashes.
+Reasoning:
+
+The last command reads login records from the system's accounting database.
+
+It helps identify previous login sessions, session durations, system boots, and unexpected session terminations.
+3. Key observations and learnings
+1. Linux maintains system activity records through the systemd journal.
+2. Timestamps help reconstruct the sequence of system events.
+3. AppArmor records denied access attempts, providing useful security investigation evidence.
+4. Systemd records service failures and repeated restart attempts.
+5. The SSH service was disabled and inactive during the inspection, with no SSH journal entries found.
+6. The last command provides useful information about previous login sessions and system boot history.
+7. Logs help investigate system behaviour but do not necessarily record every activity.
+4. Security takeaway
+System logs are an essential component of operating-system security because they provide an audit trail of system activities, service failures, and security enforcement events.
+
+In this experiment, journal entries revealed AppArmor access denials and repeated firmware updater failures, while login history provided information about user sessions and system restarts.
+
+However, logs have limitations: they only provide information about recorded events, and missing entries do not necessarily prove that an event never occurred.
+
+The experiment demonstrates that effective security monitoring depends on maintaining, reviewing, and correlating system logs to identify unusual behaviour and investigate potential incidents.

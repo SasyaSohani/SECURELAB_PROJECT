@@ -5,17 +5,20 @@
 - Inspect stack memory permissions using readelf.
 What does this teach us?
 
-It demonstrates how compiler-level and OS-level security mechanisms work together to prevent or make memory-based attacks more difficult. This is called defense in depth.
+It demonstrates how compiler-level and OS-level security mechanisms work together to 
+prevent or make memory-based attacks more difficult. This is called defense in depth.
 2. Commands and observations
 Step 1: Compile with security protections
-gcc -Wall -Wextra -O0 -fstack-protector-strong -fPIE -pie src/mission10/memory_overflow_demo.c -o bin/memory_protected
+gcc -Wall -Wextra -O0 -fstack-protector-strong -fPIE -pie src/mission10/memory_overflow_demo.c
+-o bin/memory_protected
 
 
 Observation: Compilation completed successfully and generated the protected executable.
 
 Reasoning:
 - -fstack-protector-strong: Enables stack canaries to detect certain stack corruption.
-- -fPIE -pie: Enables Position Independent Executable support, allowing the executable's memory location to be randomized.
+- -fPIE -pie: Enables Position Independent Executable support, allowing the executable's
+memory location to be randomized.
 Step 2: Verify the executable
 ls -l bin/memory_protected
 
@@ -35,7 +38,8 @@ PIE	PIE enabled	Allows executable memory locations to be randomized.
 RPATH	No RPATH	No RPATH entry was detected.
 RUNPATH	No RUNPATH	No RUNPATH entry was detected.
 
-Reasoning: The executable has several security protections enabled, making memory corruption attacks more difficult.
+Reasoning: The executable has several security protections enabled, making memory corruption 
+attacks more difficult.
 
 Step 4: Check ASLR configuration
 cat /proc/sys/kernel/randomize_va_space
@@ -56,7 +60,8 @@ Reasoning:
 - R = Read
 - W = Write
 - Absence of E = Execute
-This indicates that the stack is readable and writable but not executable, demonstrating NX protection.
+This indicates that the stack is readable and writable but not executable, demonstrating NX 
+protection.
 3. Key observations and learnings
 Observation	What it tells us
 Full RELRO detected.	Relocation-related memory is protected.

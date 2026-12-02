@@ -1,0 +1,113 @@
+1. Objective – What were we asked to do?
+- Create a Linux group called securelab.
+- Add Alice to the group.
+- Create a directory hierarchy containing public, employees and secrets.
+- Assign ownership and permissions to control access.
+- Test whether Alice and Bob can access the confidential file.
+What does this teach us?
+
+It demonstrates how Linux uses file ownership, group membership and permissions to restrict access to sensitive information, following the principle of least privilege.
+2. Commands and observations
+Step 1: Create a group and add Alice
+sudo groupadd -f securelab
+sudo usermod -aG securelab alice
+
+
+Observation: The securelab group was created and Alice was added to it.
+
+Reasoning: Group-based permissions allow selected users to access shared resources without granting access to everyone.
+
+Step 2: Create the directory hierarchy and secret file
+sudo mkdir -p /opt/securelab/{public,employees,secrets}
+sudo touch /opt/securelab/secrets/incident.txt
+
+
+Observation: The directory structure and confidential file were created.
+
+Step 3: Set ownership and permissions
+sudo chown -R root:securelab /opt/securelab
+
+sudo chmod 755 /opt/securelab
+sudo chmod 755 /opt/securelab/public
+sudo chmod 750 /opt/securelab/employees
+sudo chmod 750 /opt/securelab/secrets
+sudo chmod 640 /opt/securelab/secrets/incident.txt
+
+
+Observation: The directories and file received the specified ownership and permissions.
+
+Reasoning:
+Permission	Meaning
+755	Owner: rwx, Group: r-x, Others: r-x
+750	Owner: rwx, Group: r-x, Others: ---
+640	Owner: rw-, Group: r--, Others: ---
+
+This ensures that only authorized users can access restricted directories and files.
+
+Step 4: Verify directory permissions
+ls -ld /opt/securelab/public /opt/securelab/employees /opt/securelab/secrets
+
+
+Observation: The first attempt produced a No such file or directory error for public, but the subsequent command displayed all three directories successfully.
+
+Reasoning: The initial command contained a typo in the directory path. After correcting it, the directory permissions were verified.
+
+Step 5: Check access to the confidential file
+ls -l /opt/securelab/secrets/incident.txt
+
+
+Observation: Access was denied.
+
+Reasoning: The secrets directory has 750 permissions. Ordinary users outside the owner/group permissions cannot traverse it.
+
+Step 6: Write confidential content using sudo
+echo "Cofidential incident report" | sudo tee /opt/securelab/secrets/incident.txt
+
+
+Observation: The confidential text was successfully written into the file.
+
+Step 7: Verify Alice's group membership
+id alice
+
+
+Output:
+uid=1001(alice) gid=1001(alice)
+groups=1001(alice),100(users),1004(securelab)
+
+
+Observation: Alice belongs to the securelab group.
+
+Step 8: Test Alice's access
+sudo -u alice cat /opt/securelab/secrets/incident.txt
+
+
+Alice – Access granted
+Output:
+Cofidential incident report
+
+
+Reasoning: Alice belongs to the securelab group, which has read and execute permissions on the secrets directory and read permission on the file.
+
+Step 9: Test Bob's access
+sudo -u bob cat /opt/securelab/secrets/incident.txt
+
+
+Bob – Access denied
+Output:
+cat: /opt/securelab/secrets/incident.txt: Permission denied
+
+
+Reasoning: Bob does not belong to the securelab group and therefore cannot access the restricted directory or read the confidential file.
+3. Key observations and learnings
+Observation	What it tells us
+Alice was added to securelab.	Group membership can determine access rights.
+Directories received different permissions.	Access can be controlled at different directory levels.
+Alice successfully read the file.	Authorized group members can access protected resources.
+Bob received Permission denied.	Unauthorized users are restricted.
+Initial directory lookup failed.	Correct paths are essential when verifying permissions.
+
+4. Security takeaway
+- Linux uses ownership and permissions to protect files and directories.
+- Directory permissions matter because users need execute (x) permission to traverse directories.
+- Group-based access makes it easier to manage permissions for multiple users.
+- Least privilege ensures that users receive only the access they require.

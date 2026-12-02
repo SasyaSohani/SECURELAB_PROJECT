@@ -1,0 +1,58 @@
+1. Objective – What were we asked to do?
+- Create a small C program with a fixed-size character buffer (16 bytes).
+- Copy a short input and observe normal execution.
+- Replace it with a longer input and observe what happens when the copied data exceeds the buffer's capacity.
+What does this teach us?
+
+It demonstrates how unchecked memory operations can cause a buffer overflow, potentially corrupting adjacent memory and creating security vulnerabilities.
+2. Commands and observations
+Step 1: Compile the program
+gcc -Wall -Wextra -O0 -g src/mission10/memory_overflow_demo.c -o bin/memory_overflow_demo
+
+
+Step 2: Run with short input ("SHORT")
+./bin/memory_overflow_demo
+
+
+Observation 1 – Normal execution
+Output:
+Copying 6 bytes into a 16-byte buffer...
+Program reached the end of the copy.
+
+
+Reasoning:
+- "SHORT" contains 5 characters, plus 1 null terminator = 6 bytes.
+- The buffer has a capacity of 16 bytes.
+- Since 6 bytes fit within 16 bytes, no buffer overflow occurs.
+- The program executes normally.
+Step 3: Replace the short input with a longer input and recompile.
+
+The longer input requires 34 bytes, including its null terminator.
+Observation 2 – Buffer overflow detected
+Compiler warning:
+warning: 'memcpy' writing 34 bytes into a region of size 16
+overflows the destination
+
+
+Program output:
+Copying 34 bytes into a 16-byte buffer...
+Program reached the end of the copy.
+
+
+Reasoning:
+- The program attempts to copy 34 bytes into a buffer that can hold only 16 bytes.
+- The additional 18 bytes are written beyond the allocated buffer boundary.
+- GCC detects this potential overflow and generates a warning.
+- Interestingly, the program still reaches the end of execution without crashing.
+Important: Not crashing does NOT mean the operation was safe. Writing beyond the buffer's boundary causes undefined behavior. The program might crash, corrupt memory, or appear to execute normally depending on the circumstances.
+3. Key observations and learnings
+Observation	What it tells us
+Short input executes normally.	Input fits within allocated memory.
+Compiler warns about the longer input.	GCC can detect certain potential buffer overflows at compile time.
+Long input still executes without crashing.	Memory corruption does not always produce an immediate crash.
+memcpy() performs the copy without checking destination capacity.	Programmers must ensure that memory boundaries are respected.
+
+4. Security takeaway
+- Buffer overflows can corrupt adjacent memory and potentially affect program execution.
+- Unchecked memory-copying functions such as memcpy() are dangerous when the destination capacity is not verified.
+- Bounds checking and safer memory-management practices help prevent such vulnerabilities.

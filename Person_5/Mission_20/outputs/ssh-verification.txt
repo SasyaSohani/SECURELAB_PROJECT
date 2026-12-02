@@ -1,0 +1,41 @@
+=== SSH socket status ===
+● ssh.socket - OpenBSD Secure Shell server socket
+     Loaded: loaded (/usr/lib/systemd/system/ssh.socket; enabled; preset: enabled)
+     Active: active (running) since Sun 2026-11-29 14:42:04 IST; 6min ago
+ Invocation: e978ea1de2e94b718fc66c3ce02152f8
+   Triggers: ● ssh.service
+     Listen: 0.0.0.0:22 (Stream)
+             [::]:22 (Stream)
+      Tasks: 0 (limit: 1832)
+     Memory: 8K (peak: 256K)
+        CPU: 698us
+     CGroup: /system.slice/ssh.socket
+
+Nov 29 14:42:04 securelab-vm systemd[1]: Listening on ssh.socket - OpenBSD Secure Shell server socket.
+
+=== SSH listening port ===
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=14478,fd=3),("systemd",pid=1,fd=93))
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=14478,fd=4),("systemd",pid=1,fd=94))
+
+=== SSH service status ===
+● ssh.service - OpenBSD Secure Shell server
+     Loaded: loaded (/usr/lib/systemd/system/ssh.service; disabled; preset: enabled)
+     Active: active (running) since Sun 2026-11-29 14:46:30 IST; 2min 44s ago
+ Invocation: 024fe150c6854264a693c7c64617bc35
+TriggeredBy: ● ssh.socket
+       Docs: man:sshd(8)
+             man:sshd_config(5)
+    Process: 14475 ExecStartPre=/usr/sbin/sshd -t (code=exited, status=0/SUCCESS)
+   Main PID: 14478 (sshd)
+      Tasks: 1 (limit: 1832)
+     Memory: 4.7M (peak: 6.2M)
+        CPU: 67ms
+     CGroup: /system.slice/ssh.service
+             └─14478 "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+
+Nov 29 14:46:30 securelab-vm systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...
+Nov 29 14:46:30 securelab-vm sshd[14478]: Server listening on 0.0.0.0 port 22.
+Nov 29 14:46:30 securelab-vm sshd[14478]: Server listening on :: port 22.
+Nov 29 14:46:30 securelab-vm systemd[1]: Started ssh.service - OpenBSD Secure Shell server.
+Nov 29 14:46:42 securelab-vm sshd-session[14480]: Accepted password for securelab from 127.0.0.1 port 51818 ssh2
+Nov 29 14:46:42 securelab-vm sshd-session[14480]: pam_unix(sshd:session): session opened for user securelab(uid=1000) by securelab(uid=0)

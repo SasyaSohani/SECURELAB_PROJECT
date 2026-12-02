@@ -1,0 +1,6 @@
+=== Alice ===
+SECURELAB test incident
+=== Bob ===
+SECURELAB test incident
+=== Unauthorized user: nobody ===
+ls: cannot open directory '/opt/securelab/secrets': Permission denied

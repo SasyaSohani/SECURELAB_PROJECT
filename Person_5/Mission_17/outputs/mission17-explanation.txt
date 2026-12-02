@@ -1,0 +1,27 @@
+Mission 17 - AppArmor
+
+AppArmor is a Linux security module that restricts what applications can access and do through security profiles.
+
+Enforce mode blocks actions that violate a profile.
+Complain mode records policy violations but generally allows the actions.
+Unconfined mode means the profile is not actively enforcing restrictions.
+
+On this Ubuntu system, 239 profiles were loaded:
+161 in enforce mode, 3 in complain mode, and 75 in unconfined mode.
+
+Chrony Profile Inspection:
+
+The profile /etc/apparmor.d/usr.sbin.chronyd was inspected.
+
+Chrony is a service used to synchronize the system clock.
+
+The AppArmor profile restricts Chrony's access to specific resources:
+- It can read its configuration files under /etc/chrony.
+- It can read and write its data under /var/lib/chrony.
+- It can read and write its log files under /var/log/chrony.
+- It has specific permissions for runtime files and hardware clock devices.
+- It has selected capabilities, including sys_time, needed for time synchronization.
+
+Security Explanation:
+
+AppArmor applies least privilege by limiting an application to the files, resources, and capabilities specified in its profile. This helps reduce the damage that could occur if an application is compromised.

@@ -1,0 +1,20 @@
+=== Automatic updates configuration ===
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+
+=== Unattended-upgrades service ===
+● unattended-upgrades.service - Unattended Upgrades Shutdown
+     Loaded: loaded (/usr/lib/systemd/system/unattended-upgrades.service; enabled; preset: enabled)
+     Active: active (running) since Sun 2026-11-29 01:10:24 IST; 13h ago
+ Invocation: 4547753d3ba14b77b37ebd40d190e559
+       Docs: man:unattended-upgrade(8)
+   Main PID: 1076 (unattended-upgr)
+      Tasks: 2 (limit: 1832)
+     Memory: 460K (peak: 15.3M, swap: 14.2M, swap peak: 14.2M)
+        CPU: 112ms
+     CGroup: /system.slice/unattended-upgrades.service
+             └─1076 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+
+Nov 29 01:10:24 securelab-vm systemd[1]: Started unattended-upgrades.service - Unattended Upgrades Shutdown.
+Nov 29 01:10:25 securelab-vm unattended-upgrade-shutdown[1076]: /usr/share/unattended-upgrades/unattended-upgrade-shutdown:250: PyGIDeprecationWarning: GLib.unix_signal_add is deprecated; use GLibUnix.signal_add instead
+Nov 29 01:10:25 securelab-vm unattended-upgrade-shutdown[1076]:   GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig,

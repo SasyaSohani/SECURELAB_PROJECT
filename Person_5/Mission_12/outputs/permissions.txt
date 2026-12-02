@@ -1,0 +1,8 @@
+MISSION 12 - DIRECTORY PERMISSIONS
+
+drwxr-xr-x 5 root securelab 4096 Nov 29 01:26 /opt/securelab
+drwxr-xr-x 2 root securelab 4096 Nov 29 01:26 /opt/securelab/public
+drwxr-x--- 2 root securelab 4096 Nov 29 01:26 /opt/securelab/employees
+drwxr-x--- 2 root securelab 4096 Nov 29 01:26 /opt/securelab/secrets
+
+-rw-r----- 1 root securelab 24 Nov 29 01:30 /opt/securelab/secrets/incident.txt

@@ -6,7 +6,8 @@
 - Test whether Alice and Bob can access the confidential file.
 What does this teach us?
 
-It demonstrates how Linux uses file ownership, group membership and permissions to restrict access to sensitive information, following the principle of least privilege.
+It demonstrates how Linux uses file ownership, group membership and permissions
+to restrict access to sensitive information, following the principle of least privilege.
 2. Commands and observations
 Step 1: Create a group and add Alice
 sudo groupadd -f securelab
@@ -15,7 +16,8 @@ sudo usermod -aG securelab alice
 
 Observation: The securelab group was created and Alice was added to it.
 
-Reasoning: Group-based permissions allow selected users to access shared resources without granting access to everyone.
+Reasoning: Group-based permissions allow selected users to access shared resources 
+without granting access to everyone.
 
 Step 2: Create the directory hierarchy and secret file
 sudo mkdir -p /opt/securelab/{public,employees,secrets}
@@ -48,9 +50,11 @@ Step 4: Verify directory permissions
 ls -ld /opt/securelab/public /opt/securelab/employees /opt/securelab/secrets
 
 
-Observation: The first attempt produced a No such file or directory error for public, but the subsequent command displayed all three directories successfully.
+Observation: The first attempt produced a No such file or directory error for public,
+but the subsequent command displayed all three directories successfully.
 
-Reasoning: The initial command contained a typo in the directory path. After correcting it, the directory permissions were verified.
+Reasoning: The initial command contained a typo in the directory path. After correcting
+it, the directory permissions were verified.
 
 Step 5: Check access to the confidential file
 ls -l /opt/securelab/secrets/incident.txt
@@ -58,7 +62,8 @@ ls -l /opt/securelab/secrets/incident.txt
 
 Observation: Access was denied.
 
-Reasoning: The secrets directory has 750 permissions. Ordinary users outside the owner/group permissions cannot traverse it.
+Reasoning: The secrets directory has 750 permissions. Ordinary users outside the owner/group
+permissions cannot traverse it.
 
 Step 6: Write confidential content using sudo
 echo "Cofidential incident report" | sudo tee /opt/securelab/secrets/incident.txt
@@ -97,7 +102,8 @@ Output:
 cat: /opt/securelab/secrets/incident.txt: Permission denied
 
 
-Reasoning: Bob does not belong to the securelab group and therefore cannot access the restricted directory or read the confidential file.
+Reasoning: Bob does not belong to the securelab group and therefore cannot access the restricted 
+directory or read the confidential file.
 3. Key observations and learnings
 Observation	What it tells us
 Alice was added to securelab.	Group membership can determine access rights.

@@ -1,0 +1,84 @@
+1. Objective – What were we asked to do?
+- Create a configuration file containing approved content.
+- Generate its SHA-256 hash and verify its integrity.
+- Modify the file and generate its hash again.
+- Check whether the original hash still matches the modified file.
+What does this teach us?
+
+It demonstrates how cryptographic hashing helps detect unauthorized modifications to files and verify data integrity.
+2. Commands and observations
+Step 1: Create the original file
+echo "Approved configuration" > config.txt
+
+
+Observation: The file was created with the approved configuration text.
+
+Step 2: Generate and store its SHA-256 hash
+sha256sum config.txt > config.sha256
+cat config.sha256
+
+
+Observation: A SHA-256 hash was generated and stored in config.sha256.
+7e8320091ff5b184af4c4b21db8c2b0dbbbadbe170236c86d98c433886d88dfc
+
+
+Reasoning: SHA-256 generates a fixed-length 256-bit hash (64 hexadecimal characters) representing the file's contents. This acts as the original integrity reference.
+
+Step 3: Verify the original file
+sha256sum -c config.sha256
+
+
+Observation 1 – Verification successful
+Output:
+config.txt: OK
+
+
+Reasoning: The calculated hash matched the previously stored hash, confirming that the file had not changed since the baseline was created.
+
+Step 4: Modify the original file
+echo "Unexpected change" >> config.txt
+cat config.txt
+
+
+Observation: The file now contained both the original approved configuration and the additional unexpected change.
+
+Reasoning: The append operator (>>) added new content without removing the existing content.
+
+Step 5: Generate the modified file's hash
+sha256sum config.txt
+
+
+Observation: A different SHA-256 hash was generated.
+bbd7b221e620b35e51bda162276e595fb24263fb3312b327cae37403ac840016
+
+
+Reasoning: Even a small modification to the file changes its hash significantly due to the avalanche effect of cryptographic hashing.
+
+Step 6: Verify against the original hash
+sha256sum -c config.sha256 || true
+
+
+Observation 2 – Verification failed
+Output:
+config.txt: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+
+
+Reasoning:
+- The verification command calculated the hash of the modified file.
+- It compared the result against the original hash stored in config.sha256.
+- Since the values differed, verification failed.
+- || true allowed the terminal command sequence to continue despite the verification failure.
+3. Key observations and learnings
+Observation	What it tells us
+Original hash generated.	SHA-256 creates a unique-looking fingerprint of file contents.
+Original verification returned OK.	The file matched its stored baseline hash.
+Additional content was appended.	The file was successfully modified.
+New hash differed.	Even small changes affect the resulting hash.
+Verification returned FAILED.	The modification was detected.
+
+4. Security takeaway
+- SHA-256 helps detect unauthorized file modifications.
+- Hash verification is useful for checking file integrity.
+- A hash alone does not establish who created or approved a file.
+- Authenticity requires additional mechanisms, such as digital signatures or trusted authentication.

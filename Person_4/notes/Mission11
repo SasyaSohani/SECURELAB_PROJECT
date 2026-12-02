@@ -1,0 +1,75 @@
+1. Objective – What were we asked to do?
+- Compile the memory overflow program with security protections enabled.
+- Use checksec to inspect the executable's security features.
+- Check the system's ASLR configuration.
+- Inspect stack memory permissions using readelf.
+What does this teach us?
+
+It demonstrates how compiler-level and OS-level security mechanisms work together to prevent or make memory-based attacks more difficult. This is called defense in depth.
+2. Commands and observations
+Step 1: Compile with security protections
+gcc -Wall -Wextra -O0 -fstack-protector-strong -fPIE -pie src/mission10/memory_overflow_demo.c -o bin/memory_protected
+
+
+Observation: Compilation completed successfully and generated the protected executable.
+
+Reasoning:
+- -fstack-protector-strong: Enables stack canaries to detect certain stack corruption.
+- -fPIE -pie: Enables Position Independent Executable support, allowing the executable's memory location to be randomized.
+Step 2: Verify the executable
+ls -l bin/memory_protected
+
+
+Observation: The executable was successfully created.
+
+Step 3: Inspect security protections
+checksec --file=bin/memory_protected
+
+
+Observation – Multiple protections enabled
+Protection	Observed output	What it does
+RELRO	Full RELRO	Protects relocation-related memory from modification.
+Stack Canary	Canary found	Detects certain stack buffer overflows before function return.
+NX	NX enabled	Prevents execution of code from non-executable memory regions.
+PIE	PIE enabled	Allows executable memory locations to be randomized.
+RPATH	No RPATH	No RPATH entry was detected.
+RUNPATH	No RUNPATH	No RUNPATH entry was detected.
+
+Reasoning: The executable has several security protections enabled, making memory corruption attacks more difficult.
+
+Step 4: Check ASLR configuration
+cat /proc/sys/kernel/randomize_va_space
+
+
+Observation – Output: 2
+Reasoning:
+- Value 2 means full ASLR is enabled.
+- ASLR randomizes memory locations such as the stack, heap and memory mappings.
+- This makes memory addresses harder to predict.
+Step 5: Inspect stack permissions
+readelf -W -l bin/memory_protected | grep GNU_STACK
+
+
+Observation: The output showed RW permissions for GNU_STACK.
+
+Reasoning:
+- R = Read
+- W = Write
+- Absence of E = Execute
+This indicates that the stack is readable and writable but not executable, demonstrating NX protection.
+3. Key observations and learnings
+Observation	What it tells us
+Full RELRO detected.	Relocation-related memory is protected.
+Stack Canary found.	Stack corruption can be detected.
+NX enabled.	Stack memory cannot normally execute instructions.
+PIE enabled.	Executable memory locations can be randomized.
+ASLR value is 2.	Full address-space randomization is enabled.
+GNU_STACK shows RW.	Stack is non-executable.
+
+4. Security takeaway
+- Stack canaries help detect stack corruption.
+- NX prevents execution from non-executable memory regions.
+- ASLR makes memory addresses unpredictable.
+- PIE allows the executable itself to be relocated.
+- Combining multiple protections provides stronger security than relying on a single mechanism.
+
